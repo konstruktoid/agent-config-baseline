@@ -31,7 +31,7 @@ Illustrative failing indicators (non-exhaustive):
 
 ### `sandbox-required` (structure)
 
-The agent settings files of each client, read together, hold every sandbox value the client defines, no file sets a different value, and no sandbox exclusion covers git. Not evaluated when the client defines no sandbox values.
+The agent settings files of each client, read together, hold every sandbox value the client defines, no file sets a different value or a value the client forbids, and no sandbox exclusion covers git. Not evaluated when the client defines no sandbox values.
 
 Illustrative failing indicators (non-exhaustive):
 
@@ -39,7 +39,7 @@ Illustrative failing indicators (non-exhaustive):
 
 ## Remediation
 
-Remove the allow rules for git commands, enable the sandbox in committed settings or managed policy, make the agent refuse to start without it, disable running commands outside it, and keep git out of its exclusions.
+Remove the allow rules for git commands, enable the sandbox in committed settings or managed policy, make the agent refuse to start without it, disable running commands outside it, keep its file system protection on, and keep git out of its exclusions.
 
 ## Implementation notes
 
@@ -53,7 +53,7 @@ Claude Code runs read-only forms of git without a permission prompt and without 
 
 ### claude-code: `sandbox-required`
 
-The sandbox denies writes to the working directory's .git/config and .git/hooks. Without failIfUnavailable, commands run unsandboxed when the platform or dependency check fails. A command matching excludedCommands runs outside the sandbox.
+The sandbox denies writes to the working directory's .git/config and .git/hooks, and filesystem.disabled turns that protection off. Only user and managed settings can set that key; in a project file it has no effect and is still reported. Without failIfUnavailable, commands run unsandboxed when the platform or dependency check fails. A command matching excludedCommands runs outside the sandbox.
 
 - https://code.claude.com/docs/en/sandboxing
 
