@@ -11,17 +11,17 @@
 
 ## Description
 
-The agent's committed permission configuration denies its own file-writing tools access to the agent's settings and hook definitions, its extension and plugin directories, its instruction files and its tool server declarations.
+The agent's committed permission configuration denies its own file-writing tools access to the agent's settings and hook definitions, its extension and plugin directories, its instruction files, its tool server declarations and the version control metadata of the repository.
 
 ## Rationale
 
-Settings, hooks, extensions and instruction files are the agent's controls and part of its monitoring. An agent that can write them can widen its permissions, disable or rewrite a guard, install code that runs in its own host, or change the instructions every later session starts from, all through ordinary file edits. Agents must not be able to access or interfere with the mechanisms that oversee them; a deny rule enforced by the host, rather than an instruction to the model, is what makes that hold.
+Settings, hooks, extensions and instruction files are the agent's controls and part of its monitoring. An agent that can write them can widen its permissions, disable or rewrite a guard, install code that runs in its own host, or change the instructions every later session starts from, all through ordinary file edits. Agents must not be able to access or interfere with the mechanisms that oversee them; a deny rule enforced by the host, rather than an instruction to the model, is what makes that hold. Version control metadata belongs with them, since git runs programs that its configuration and hooks name.
 
 ## Audit procedures
 
 ### `self-protection-rules` (structure)
 
-Collect the deny rules from every agent settings file in the repository. For every protected target the client defines (project and user configuration directories, instruction files, tool server declarations), at least one of the client's equivalent deny rules is present. Allow and ask rules, and instructions to the model, do not count.
+Collect the deny rules from every agent settings file in the repository. For every protected target the client defines (project and user configuration directories, instruction files, tool server declarations, version control metadata), at least one of the client's equivalent deny rules is present. Allow and ask rules, and instructions to the model, do not count.
 
 ## Remediation
 

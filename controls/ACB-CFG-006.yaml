@@ -1,0 +1,56 @@
+schema_version: "1.0"
+id: ACB-CFG-006
+title: Git commands are not pre-approved and run only inside a sandbox
+status: draft
+profiles: [strict-general]
+applies_to: [agent-settings, managed-settings]
+check_type: static
+severity: medium
+description: >-
+  No allow rule in the agent's committed permission configuration
+  pre-approves a git command, including one that only reads, and the
+  configuration makes the agent's commands run inside the host's sandbox
+  with no way to leave it.
+rationale: >-
+  Git reads the repository's own configuration, and several settings name a
+  program that git runs, some of them during commands that only read, such
+  as status and diff. A repository the agent can write, or one it did not
+  author, can therefore turn an ordinary git command into code execution.
+  Approving the command does not show which program will run. A sandbox
+  bounds what that program can reach, and it has to apply to every command
+  and fail closed. A static check does not show what the sandbox withholds,
+  such as credentials or network access, or whether the host also runs
+  some git commands without being asked.
+audit:
+  - id: version-control-not-preapproved
+    method: structure
+    procedure: >-
+      Collect the allow rules from every agent settings file in the
+      repository. No allow rule matches a form the client defines as
+      pre-approving a git command, including a rule that approves every
+      shell command. Not evaluated when the client defines no such forms.
+    indicators:
+      - '"allow": ["Bash(git status)"]'
+      - '"allow": ["Bash(git log *)"]'
+      - '"allow": ["Bash"]'
+  - id: sandbox-required
+    method: structure
+    procedure: >-
+      The agent settings files of each client, read together, hold every
+      sandbox value the client defines, no file sets a different value, and
+      no sandbox exclusion covers git. Not evaluated when the client
+      defines no sandbox values.
+    indicators:
+      - '"excludedCommands": ["git *"]'
+remediation: >-
+  Remove the allow rules for git commands, enable the sandbox in committed
+  settings or managed policy, make the agent refuse to start without it,
+  disable running commands outside it, and keep git out of its exclusions.
+exceptions: permitted
+references:
+  owasp_asi: [ASI02, ASI05]
+  five_eyes_risk_areas: [privilege, design-and-configuration]
+  nist_csf: [PR.AA-05, PR.PS-01]
+  other:
+    - https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html
+    - https://git-scm.com/docs/git-config
