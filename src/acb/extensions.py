@@ -87,6 +87,19 @@ def requirement_failures(settings: SettingsFile, requirements: list[dict]) -> li
     return failures
 
 
+def combined_requirement_failures(settings_files: list[SettingsFile], requirements: list[dict]) -> list[str]:
+    """Failures for requirements that the settings files do not meet when read together.
+
+    One file must set each value, and no other file may set a different one.
+    """
+    failures = []
+    for req in requirements:
+        values = [v for s in settings_files if (v := get_key(s.data, req["key"])) is not _MISSING]
+        if not values or not all(_same(v, req["value"]) for v in values):
+            failures.append(f"`{'.'.join(req['key'])}` must be {json.dumps(req['value'])}")
+    return failures
+
+
 def _inside(path: Path, root: Path) -> bool:
     """Containment after symlink resolution, so a symlinked directory cannot lead outside."""
     return Path(os.path.realpath(path)).is_relative_to(os.path.realpath(root))

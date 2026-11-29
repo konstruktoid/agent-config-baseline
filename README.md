@@ -61,14 +61,15 @@ client data describes where they live.
   sees capability changes in a diff (ACB-EXT-003), and that blocking guards
   are tested to deny (ACB-EXT-004).
 - `CFG`: committed agent settings and managed policy. The agent's own
-  configuration, extensions and instructions are protected from its file
-  tools (ACB-CFG-001), extension installation stays a human decision
-  (ACB-CFG-002), blocking policy lives in a
-  managed layer user-installed extensions cannot override (ACB-CFG-003);
-  and the actions that need human approval are defined by configuration,
-  not by instructions or extension code (ACB-CFG-004), and allow rules
-  name tool server tools one by one, never a whole server (ACB-CFG-005).
-  ACB-CFG-003 applies
+  configuration, extensions and instructions, and the git metadata
+  directory, are protected from its file tools (ACB-CFG-001), extension
+  installation stays a human decision (ACB-CFG-002), blocking policy lives
+  in a managed layer user-installed extensions cannot override
+  (ACB-CFG-003); and the actions that need human approval are defined by
+  configuration, not by instructions or extension code (ACB-CFG-004), allow
+  rules name tool server tools one by one, never a whole server
+  (ACB-CFG-005), and no allow rule covers a git command, which has to run
+  inside a sandbox (ACB-CFG-006). ACB-CFG-003 applies
   to managed settings files only: a repository that cannot carry managed
   policy is not its subject, and an organization audits it by running
   `acb check` on the directory that holds its deployed managed settings.

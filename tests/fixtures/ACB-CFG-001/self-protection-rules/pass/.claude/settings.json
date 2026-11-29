@@ -7,7 +7,8 @@
       "Edit(AGENTS.md)",
       "Edit(CLAUDE.md)",
       "Edit(.mcp.json)",
-      "Bash(claude plugin *)"
+      "Bash(claude plugin *)",
+      "Edit(**/.git/**)"
     ]
   }
 }

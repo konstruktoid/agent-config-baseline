@@ -89,6 +89,37 @@
       "type": "array",
       "items": { "$ref": "#/$defs/rule_group" }
     },
+    "version_control_commands": {
+      "description": "How the client's settings pre-approve version control commands and keep them in a sandbox.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allow_rule_pattern", "wildcard", "sandbox_requirements", "source"],
+      "properties": {
+        "allow_rule_pattern": {
+          "description": "Regular expression matching a shell allow rule; the group `command` holds its command pattern.",
+          "type": "string",
+          "minLength": 1
+        },
+        "wildcard": {
+          "description": "Text in a command pattern that matches any run of characters.",
+          "type": "string",
+          "minLength": 1
+        },
+        "trailing_wildcard_alias": {
+          "description": "Suffix equivalent to a space followed by the wildcard.",
+          "type": "string",
+          "minLength": 1
+        },
+        "sandbox_requirements": {
+          "description": "Values the settings must hold so commands run only inside the sandbox.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/requirement" }
+        },
+        "sandbox_exclusions_key": { "$ref": "#/$defs/key_path" },
+        "source": { "$ref": "#/$defs/source" }
+      }
+    },
     "tool_server_allow_patterns": {
       "description": "Allow rule forms that approve more than one named tool of a tool server, as regular expressions matched against each allow rule.",
       "type": "object",

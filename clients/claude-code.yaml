@@ -40,6 +40,30 @@ self_protection_rules:
   - target: project MCP server declarations (.mcp.json)
     any_of: [Edit, "Edit(.mcp.json)", "Edit(**/.mcp.json)", "Edit(/.mcp.json)", "Edit(./.mcp.json)"]
     source: https://code.claude.com/docs/en/permission-modes
+  - target: git metadata directory (.git/, holding configuration and hooks that name programs git runs)
+    any_of: [Edit, "Edit(.git/**)", "Edit(/.git/**)", "Edit(./.git/**)", "Edit(**/.git/**)"]
+    source: https://code.claude.com/docs/en/permission-modes
+
+version_control_commands:
+  # A rule without a command covers every command.
+  allow_rule_pattern: "^Bash(?:\\((?P<command>.*)\\))?$"
+  wildcard: "*"
+  trailing_wildcard_alias: ":*"
+  sandbox_requirements:
+    - key: [sandbox, enabled]
+      check: equals
+      value: true
+      source: https://code.claude.com/docs/en/sandboxing
+    - key: [sandbox, failIfUnavailable]
+      check: equals
+      value: true
+      source: https://code.claude.com/docs/en/sandboxing
+    - key: [sandbox, allowUnsandboxedCommands]
+      check: equals
+      value: false
+      source: https://code.claude.com/docs/en/sandboxing
+  sandbox_exclusions_key: [sandbox, excludedCommands]
+  source: https://code.claude.com/docs/en/permissions
 
 tool_server_allow_patterns:
   patterns:
@@ -216,6 +240,26 @@ audit_notes:
     sources:
       - https://code.claude.com/docs/en/plugins/mods/admin
       - https://code.claude.com/docs/en/permissions
+  - control: ACB-CFG-006
+    audit: version-control-not-preapproved
+    note: >-
+      Claude Code runs read-only forms of git without a permission prompt
+      and without any allow rule, and that built-in set cannot be turned
+      off; only a deny or ask rule makes such a command prompt. This audit
+      therefore does not stop them from running, which is why the sandbox
+      audit is separate. Matching is best effort: a rule that reaches git
+      through another command is not seen.
+    sources:
+      - https://code.claude.com/docs/en/permissions
+  - control: ACB-CFG-006
+    audit: sandbox-required
+    note: >-
+      The sandbox denies writes to the working directory's .git/config and
+      .git/hooks. Without failIfUnavailable, commands run unsandboxed when
+      the platform or dependency check fails. A command matching
+      excludedCommands runs outside the sandbox.
+    sources:
+      - https://code.claude.com/docs/en/sandboxing
   - control: ACB-CFG-005
     audit: tools-allowed-by-name
     note: >-
