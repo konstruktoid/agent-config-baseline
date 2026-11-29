@@ -73,6 +73,17 @@ def test_other_rules_pass(tmp_path: Path, rule: str) -> None:
     assert findings == []
 
 
+def test_disabled_filesystem_protection_fails(tmp_path: Path) -> None:
+    local = {"sandbox": {"filesystem": {"disabled": True}}}
+    findings = _findings(tmp_path, "sandbox-required", **{"settings": {"sandbox": _SANDBOX}, "settings.local": local})
+    assert [f.message for f in findings] == ["`sandbox.filesystem.disabled` must not be true"]
+
+
+def test_enabled_filesystem_protection_passes(tmp_path: Path) -> None:
+    data = {"sandbox": {**_SANDBOX, "filesystem": {"disabled": False}}}
+    assert _findings(tmp_path, "sandbox-required", settings=data) == []
+
+
 def test_unrelated_exclusions_pass(tmp_path: Path) -> None:
     data = {"sandbox": {**_SANDBOX, "excludedCommands": ["docker compose *", "gitleaks *"]}}
     assert _findings(tmp_path, "sandbox-required", settings=data) == []

@@ -37,15 +37,16 @@ audit:
     method: structure
     procedure: >-
       The agent settings files of each client, read together, hold every
-      sandbox value the client defines, no file sets a different value, and
-      no sandbox exclusion covers git. Not evaluated when the client
+      sandbox value the client defines, no file sets a different value or a
+      value the client forbids, and no sandbox exclusion covers git. Not evaluated when the client
       defines no sandbox values.
     indicators:
       - '"excludedCommands": ["git *"]'
 remediation: >-
   Remove the allow rules for git commands, enable the sandbox in committed
   settings or managed policy, make the agent refuse to start without it,
-  disable running commands outside it, and keep git out of its exclusions.
+  disable running commands outside it, keep its file system protection
+  on, and keep git out of its exclusions.
 exceptions: permitted
 references:
   owasp_asi: [ASI02, ASI05]

@@ -62,6 +62,10 @@ version_control_commands:
       check: equals
       value: false
       source: https://code.claude.com/docs/en/sandboxing
+    - key: [sandbox, filesystem, disabled]
+      check: not-equals
+      value: true
+      source: https://code.claude.com/docs/en/sandboxing
   sandbox_exclusions_key: [sandbox, excludedCommands]
   source: https://code.claude.com/docs/en/permissions
 
@@ -255,8 +259,11 @@ audit_notes:
     audit: sandbox-required
     note: >-
       The sandbox denies writes to the working directory's .git/config and
-      .git/hooks. Without failIfUnavailable, commands run unsandboxed when
-      the platform or dependency check fails. A command matching
+      .git/hooks, and filesystem.disabled turns that protection off. Only
+      user and managed settings can set that key; in a project file it has
+      no effect and is still reported. Without
+      failIfUnavailable, commands run unsandboxed when the platform or
+      dependency check fails. A command matching
       excludedCommands runs outside the sandbox.
     sources:
       - https://code.claude.com/docs/en/sandboxing

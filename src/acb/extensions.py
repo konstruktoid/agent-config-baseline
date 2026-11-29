@@ -90,10 +90,14 @@ def requirement_failures(settings: SettingsFile, requirements: list[dict]) -> li
 def combined_requirement_failures(settings_files: list[SettingsFile], requirements: list[dict]) -> list[str]:
     """Failures for requirements that the settings files do not meet when read together.
 
-    One file must set each value, and no other file may set a different one.
+    For `equals`, one file must set the value and no other file may set a different one.
+    Every other check applies to each file.
     """
     failures = []
     for req in requirements:
+        if req["check"] != "equals":
+            failures.extend(dict.fromkeys(f for s in settings_files for f in requirement_failures(s, [req])))
+            continue
         values = [v for s in settings_files if (v := get_key(s.data, req["key"])) is not _MISSING]
         if not values or not all(_same(v, req["value"]) for v in values):
             failures.append(f"`{'.'.join(req['key'])}` must be {json.dumps(req['value'])}")
