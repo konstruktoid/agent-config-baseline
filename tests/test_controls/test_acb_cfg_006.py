@@ -36,16 +36,46 @@ def _findings(tmp_path: Path, audit: str, **files: dict) -> list[Finding]:
     return AUDITS[audit](context_for(tmp_path, BUNDLED))
 
 
-@pytest.mark.parametrize("rule", ["Bash(*)", "Bash(git:*)", "Bash(git*)", "Bash(/usr/bin/git diff *)"])
+@pytest.mark.parametrize(
+    "rule",
+    [
+        "Bash(*)",
+        "Bash(git:*)",
+        "Bash(git*)",
+        "Bash(g*)",
+        "Bash(gi* status)",
+        "Bash(* status)",
+        "Bash(/usr/bin/git diff *)",
+        "Bash(/usr/bin/*)",
+    ],
+)
 def test_git_approving_forms_fail(tmp_path: Path, rule: str) -> None:
     findings = _findings(tmp_path, "version-control-not-preapproved", settings={"permissions": {"allow": [rule]}})
     assert [f.outcome for f in findings] == [Outcome.FAIL]
 
 
-@pytest.mark.parametrize("rule", ["Bash(gitleaks detect)", "Bash(npm run git)", "Read", "mcp__git__log"])
+@pytest.mark.parametrize(
+    "rule",
+    [
+        "Bash(gitleaks detect)",
+        "Bash(gitleaks *)",
+        "Bash(go test *)",
+        "Bash(g:*)",
+        "Bash(./scripts/*)",
+        "Bash(npm test)",
+        "Bash(npm run git)",
+        "Read",
+        "mcp__git__log",
+    ],
+)
 def test_other_rules_pass(tmp_path: Path, rule: str) -> None:
     findings = _findings(tmp_path, "version-control-not-preapproved", settings={"permissions": {"allow": [rule]}})
     assert findings == []
+
+
+def test_unrelated_exclusions_pass(tmp_path: Path) -> None:
+    data = {"sandbox": {**_SANDBOX, "excludedCommands": ["docker compose *", "gitleaks *"]}}
+    assert _findings(tmp_path, "sandbox-required", settings=data) == []
 
 
 def test_sandbox_values_combine_across_files(tmp_path: Path) -> None:
@@ -60,7 +90,7 @@ def test_a_file_that_disables_the_sandbox_fails(tmp_path: Path) -> None:
     assert [f.outcome for f in findings] == [Outcome.FAIL]
 
 
-@pytest.mark.parametrize("entry", ["git", "git:*", "/usr/bin/git push *", "*"])
+@pytest.mark.parametrize("entry", ["git", "git:*", "g*", "/usr/bin/git push *", "*"])
 def test_git_exclusions_fail(tmp_path: Path, entry: str) -> None:
     data = {"sandbox": {**_SANDBOX, "excludedCommands": [entry]}}
     assert [f.outcome for f in _findings(tmp_path, "sandbox-required", settings=data)] == [Outcome.FAIL]

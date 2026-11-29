@@ -93,13 +93,22 @@
       "description": "How the client's settings pre-approve version control commands and keep them in a sandbox.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["allow_patterns", "sandbox_requirements", "source"],
+      "required": ["allow_rule_pattern", "wildcard", "sandbox_requirements", "source"],
       "properties": {
-        "allow_patterns": {
-          "description": "Allow rule forms that pre-approve a git command, as regular expressions.",
-          "type": "array",
-          "minItems": 1,
-          "items": { "type": "string", "minLength": 1 }
+        "allow_rule_pattern": {
+          "description": "Regular expression matching a shell allow rule; the group `command` holds its command pattern.",
+          "type": "string",
+          "minLength": 1
+        },
+        "wildcard": {
+          "description": "Text in a command pattern that matches any run of characters.",
+          "type": "string",
+          "minLength": 1
+        },
+        "trailing_wildcard_alias": {
+          "description": "Suffix equivalent to a space followed by the wildcard.",
+          "type": "string",
+          "minLength": 1
         },
         "sandbox_requirements": {
           "description": "Values the settings must hold so commands run only inside the sandbox.",
@@ -108,11 +117,6 @@
           "items": { "$ref": "#/$defs/requirement" }
         },
         "sandbox_exclusions_key": { "$ref": "#/$defs/key_path" },
-        "sandbox_exclusion_pattern": {
-          "description": "Regular expression for an exclusion entry that takes git out of the sandbox.",
-          "type": "string",
-          "minLength": 1
-        },
         "source": { "$ref": "#/$defs/source" }
       }
     },

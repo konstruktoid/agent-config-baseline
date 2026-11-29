@@ -26,14 +26,33 @@ def _not_evaluated(ctx: CheckContext, audit: str, client: str, files: list[Setti
     return Finding(CONTROL_ID, audit, Outcome.NOT_EVALUATED, message, _anchor(ctx, files))
 
 
+def _covers_git(command: str, facts: dict) -> bool:
+    """Whether a command pattern matches some git invocation."""
+    alias = facts.get("trailing_wildcard_alias")
+    wildcard = facts["wildcard"]
+    command = command.strip()
+    if alias and command.endswith(alias):
+        command = f"{command.removesuffix(alias)} {wildcard}"
+    literal, found, _ = command.partition(wildcard)
+    program = literal.split(" ", 1)[0]
+    directory = program[: program.rfind("/") + 1]
+    # A path counts when it names git or points into a program directory.
+    if directory and (directory.endswith("bin/") or program[len(directory) :] == "git"):
+        literal = literal[len(directory) :]
+    if literal == "git" or literal.startswith("git "):
+        return True
+    return bool(found) and "git ".startswith(literal)
+
+
 def _check_not_preapproved(ctx: CheckContext) -> list[Finding]:
     findings: list[Finding] = []
     for client, files in settings_by_client(ctx.inventory.agent_settings).items():
         profile = ctx.clients.profile(client)
-        patterns = [re.compile(p) for p in profile.get("version_control_commands", {}).get("allow_patterns", [])]
-        if not patterns or "allow_rules_key" not in profile.get("agent_settings", {}):
+        facts = profile.get("version_control_commands")
+        if not facts or "allow_rules_key" not in profile.get("agent_settings", {}):
             findings.append(_not_evaluated(ctx, _ALLOW_AUDIT, client, files))
             continue
+        shell_rule = re.compile(facts["allow_rule_pattern"])
         for settings in files:
             findings.extend(
                 Finding(
@@ -44,19 +63,19 @@ def _check_not_preapproved(ctx: CheckContext) -> list[Finding]:
                     ctx.relative(settings.path),
                 )
                 for rule in rule_list(settings, profile, "allow_rules_key")
-                if any(p.search(rule.strip()) for p in patterns)
+                if (match := shell_rule.match(rule.strip()))
+                and (match["command"] is None or _covers_git(match["command"], facts))
             )
     return findings
 
 
 def _excluded_commands(settings: SettingsFile, facts: dict) -> list[str]:
     key = facts.get("sandbox_exclusions_key")
-    pattern = facts.get("sandbox_exclusion_pattern")
-    if not key or not pattern:
+    if not key:
         return []
     value = get_key(settings.data, key)
     entries = value if isinstance(value, list) else []
-    return [e for e in entries if isinstance(e, str) and re.search(pattern, e)]
+    return [e for e in entries if isinstance(e, str) and _covers_git(e, facts)]
 
 
 def _check_sandbox_required(ctx: CheckContext) -> list[Finding]:

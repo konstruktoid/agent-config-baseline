@@ -45,10 +45,10 @@ self_protection_rules:
     source: https://code.claude.com/docs/en/permission-modes
 
 version_control_commands:
-  allow_patterns:
-    - "^Bash$"
-    - "^Bash\\(\\s*\\*\\s*\\)$"
-    - "^Bash\\(\\s*(?:[^\\s()]*/)?git(?:[\\s:*].*)?\\)$"
+  # A rule without a command covers every command.
+  allow_rule_pattern: "^Bash(?:\\((?P<command>.*)\\))?$"
+  wildcard: "*"
+  trailing_wildcard_alias: ":*"
   sandbox_requirements:
     - key: [sandbox, enabled]
       check: equals
@@ -63,7 +63,6 @@ version_control_commands:
       value: false
       source: https://code.claude.com/docs/en/sandboxing
   sandbox_exclusions_key: [sandbox, excludedCommands]
-  sandbox_exclusion_pattern: "^\\s*(?:\\*|(?:\\S*/)?git(?:[\\s:*]|$))"
   source: https://code.claude.com/docs/en/permissions
 
 tool_server_allow_patterns:
