@@ -29,7 +29,7 @@ packages = ["src/acb"]
 dev = [
     "pytest==9.2.0",
     "ruff==0.17.6",
-    "ty==0.0.104",
+    "ty==0.0.112",
 ]
 
 [tool.ty.src]
