@@ -1,0 +1,55 @@
+schema_version: "1.0"
+id: ACB-CFG-007
+title: Shell network tools are denied and no rule opens fetches to every host
+status: draft
+profiles: [strict-general]
+applies_to: [agent-settings, managed-settings]
+check_type: static
+severity: high
+description: >-
+  The agent's committed permission configuration denies the shell commands
+  the client names as sending data over the network, and no allow rule lets
+  the agent's own fetch tool reach every host without approval.
+rationale: >-
+  Text returned by a tool, including a vendor's own command-line tool or
+  API, can carry instructions the agent follows, and the agent cannot
+  reliably tell those instructions from data. An injected response that asks
+  the agent to collect host, identity or configuration details has to send
+  them somewhere. A shell network tool sends any method, body and headers to
+  any path, so an allowlist of host names does not stop it: the endpoint
+  that receives the data can sit on the same allowed host that served the
+  injected response. Denying those tools leaves outbound requests to the
+  agent's fetch tool, where each host is approved by name, and an allow rule
+  that covers every host removes that approval.
+audit:
+  - id: network-tools-denied
+    method: structure
+    procedure: >-
+      The deny rules of every agent settings file of a client, read
+      together, include for each network tool group the client defines one
+      of the group's rules. Not evaluated when the client defines no such
+      groups.
+    indicators:
+      - '"allow": ["Bash(curl *)"]'
+  - id: no-open-fetch
+    method: structure
+    procedure: >-
+      No allow rule in any agent settings file matches a form the client
+      defines as approving fetches to every host. Not evaluated when the
+      client defines no such forms.
+    indicators:
+      - '"allow": ["WebFetch"]'
+      - '"allow": ["WebFetch(domain:*)"]'
+remediation: >-
+  Add deny rules for the shell network tools, approve fetches one domain at a
+  time, enable the sandbox's network allowlist and, where the host offers it,
+  make it refuse unlisted hosts instead of prompting. Where a task needs a
+  network tool, grant it through a reviewed exception for that repository.
+exceptions: permitted
+references:
+  owasp_asi: [ASI02]
+  five_eyes_risk_areas: [privilege, design-and-configuration]
+  nist_csf: [PR.AA-05, PR.PS-01]
+  other:
+    - https://labs.cloudsecurityalliance.org/research/csa-research-note-alibaba-cloud-cli-agent-prompt-injection-2/
+    - https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html

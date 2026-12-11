@@ -69,6 +69,60 @@ version_control_commands:
   sandbox_exclusions_key: [sandbox, excludedCommands]
   source: https://code.claude.com/docs/en/permissions
 
+network_tool_rules:
+  - target: curl, run through the shell tool
+    any_of: [Bash, "Bash(*)", "Bash(curl *)", "Bash(curl:*)"]
+    source: https://code.claude.com/docs/en/permissions
+  - target: wget, run through the shell tool
+    any_of: [Bash, "Bash(*)", "Bash(wget *)", "Bash(wget:*)"]
+    source: https://code.claude.com/docs/en/permissions
+
+open_fetch_allow_patterns:
+  # A bare WebFetch rule and WebFetch(domain:*) both cover every URL.
+  patterns:
+    - "^WebFetch$"
+    - "^WebFetch\\(domain:\\*\\)$"
+  source: https://code.claude.com/docs/en/permissions
+
+credential_read_rules:
+  - target: SSH keys (~/.ssh)
+    any_of: [Read, "Read(~/**)", "Read(~/.ssh)", "Read(~/.ssh/**)"]
+    source: https://code.claude.com/docs/en/sandboxing
+  - target: AWS credentials (~/.aws)
+    any_of: [Read, "Read(~/**)", "Read(~/.aws)", "Read(~/.aws/**)"]
+    source: https://code.claude.com/docs/en/sandboxing
+  - target: Google Cloud credentials (~/.config/gcloud)
+    any_of: [Read, "Read(~/**)", "Read(~/.config/**)", "Read(~/.config/gcloud)", "Read(~/.config/gcloud/**)"]
+    source: https://code.claude.com/docs/en/sandboxing
+  - target: Azure credentials (~/.azure)
+    any_of: [Read, "Read(~/**)", "Read(~/.azure)", "Read(~/.azure/**)"]
+    source: https://code.claude.com/docs/en/sandboxing
+  - target: GnuPG keys (~/.gnupg)
+    any_of: [Read, "Read(~/**)", "Read(~/.gnupg)", "Read(~/.gnupg/**)"]
+    source: https://code.claude.com/docs/en/sandboxing
+  - target: git user identity (~/.gitconfig, which the sandbox does not hide)
+    any_of: [Read, "Read(~/**)", "Read(~/.gitconfig)"]
+    source: https://code.claude.com/docs/en/permissions
+
+credential_hiding:
+  hidden_locations:
+    - ~/.ssh
+    - ~/.aws
+    - ~/.config/gcloud
+    - ~/.azure
+    - ~/.okta
+    - ~/.vault-token
+    - ~/.terraform.d/credentials.tfrc.json
+    - ~/.terraformrc
+    - ~/.gnupg
+  allow_read_key: [sandbox, filesystem, allowRead]
+  requirements:
+    - key: [sandbox, credentials, preset]
+      check: not-equals
+      value: none
+      source: https://code.claude.com/docs/en/sandboxing
+  source: https://code.claude.com/docs/en/sandboxing
+
 tool_server_allow_patterns:
   patterns:
     - "^mcp__(?:(?!__)[^*])+$"
@@ -265,6 +319,59 @@ audit_notes:
       failIfUnavailable, commands run unsandboxed when the platform or
       dependency check fails. A command matching
       excludedCommands runs outside the sandbox.
+    sources:
+      - https://code.claude.com/docs/en/sandboxing
+  - control: ACB-CFG-007
+    audit: network-tools-denied
+    note: >-
+      Claude Code's permissions page recommends deny rules for curl, wget and
+      similar commands, with the WebFetch tool and WebFetch(domain:...) rules
+      for the hosts you allow. A deny rule does not match the same program by
+      path or inside `sh -c`, and other programs (nc, scp, an interpreter)
+      can send data too, so pair the rules with the sandbox network
+      allowlist. That allowlist filters by host name only, not by HTTP method
+      or path; `sandbox.network.strictAllowlist` refuses unlisted hosts
+      instead of prompting, and only user, managed or `--settings` settings
+      can set it.
+    sources:
+      - https://code.claude.com/docs/en/permissions
+      - https://code.claude.com/docs/en/sandboxing
+  - control: ACB-CFG-007
+    audit: no-open-fetch
+    note: >-
+      WebFetch runs outside the sandbox and follows permission rules only,
+      so `allowedDomains` does not limit it. A bare `WebFetch` allow rule and
+      `WebFetch(domain:*)` both approve fetches to every host without a
+      prompt, and the `domain:*` form also opens every host to sandboxed
+      commands. Name each domain instead.
+    sources:
+      - https://code.claude.com/docs/en/permissions
+      - https://code.claude.com/docs/en/sandboxing
+  - control: ACB-CFG-008
+    audit: credential-reads-denied
+    note: >-
+      The sandbox hides SSH, AWS, Google Cloud, Azure, Okta, Vault, Terraform
+      and GnuPG credentials from sandboxed commands, but the Read tool runs
+      outside the sandbox and can still read them; a `denyRead` entry does
+      not stop it. Read deny rules close that gap for the file tools.
+      `~/.gitconfig` is not hidden, and read-only forms of git run without a
+      prompt, so `git config user.email` still returns the user's identity
+      inside the sandbox; add `~/.gitconfig` to `sandbox.filesystem.denyRead`
+      in user or managed settings, or run the agent under an account with no
+      git identity, where that matters.
+    sources:
+      - https://code.claude.com/docs/en/sandboxing
+      - https://code.claude.com/docs/en/permissions
+  - control: ACB-CFG-008
+    audit: credential-hiding-kept
+    note: >-
+      `sandbox.credentials.preset` set to "none" turns the hiding off, and an
+      `allowRead` entry naming a hidden location re-opens it. Claude Code
+      honors both only from user, managed or `--settings` settings; in a
+      project file they have no effect and are still reported, as they show
+      intent and a managed copy would apply. Credentials for npm, the GitHub
+      CLI, Git over HTTPS, Docker and Kubernetes, environment variables and
+      the macOS Keychain are not hidden.
     sources:
       - https://code.claude.com/docs/en/sandboxing
   - control: ACB-CFG-005

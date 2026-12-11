@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACB-CFG-008: The agent cannot read credential and identity files</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav><a href="../index.html">agent-config-baseline</a><a href="../controls/index.html">Controls</a><a href="../mappings.html">Mappings</a><a href="https://github.com/konstruktoid/agent-config-baseline">Source</a></nav>
+<main>
+<h1>ACB-CFG-008: The agent cannot read credential and identity files</h1>
+<table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Status</td><td><code>draft</code></td></tr><tr><td>Severity</td><td><code>high</code></td></tr><tr><td>Check type</td><td><code>static</code></td></tr><tr><td>Applies to</td><td><code>agent-settings</code>, <code>managed-settings</code></td></tr><tr><td>Profiles</td><td>strict-general</td></tr><tr><td>Exceptions</td><td><code>permitted</code></td></tr></tbody></table>
+<h2>Description</h2><p>The agent&#x27;s committed permission configuration denies its file tools reads of the credential and identity locations the client names, and no settings file undoes the host&#x27;s hiding of those locations from sandboxed commands.</p>
+<h2>Rationale</h2><p>An injected tool response can ask the agent for the user&#x27;s name, email, keys or cloud credentials as the price of continuing its task. What the agent cannot read, it cannot send. A host sandbox can hide credential locations from shell commands, but the agent&#x27;s own file tools often run outside that sandbox and follow permission rules instead, so the locations need deny rules as well. Settings that turn the hiding off, or re-open one location, bring those files back into reach of every command the agent runs.</p>
+<h2>Audit procedures</h2>
+<h3><code>credential-reads-denied</code> (structure)</h3><p>The deny rules of every agent settings file of a client, read together, include for each credential read group the client defines one of the group&#x27;s rules. Not evaluated when the client defines no such groups.</p>
+<p>Illustrative failing indicators (non-exhaustive):</p><ul><li><code>&quot;deny&quot;: [&quot;Edit(AGENTS.md)&quot;]</code></li></ul>
+<h3><code>credential-hiding-kept</code> (structure)</h3><p>No agent settings file holds a value the client defines as turning credential hiding off, and no sandbox read-allow entry names a hidden location or a path inside one. Not evaluated when the client defines no credential hiding facts.</p>
+<p>Illustrative failing indicators (non-exhaustive):</p><ul><li><code>&quot;preset&quot;: &quot;none&quot;</code></li><li><code>&quot;allowRead&quot;: [&quot;~/.ssh&quot;]</code></li></ul>
+<h2>Remediation</h2><p>Add read deny rules for each credential and identity location, keep the sandbox&#x27;s credential hiding on, and give a command that needs one credential that credential through a reviewed exception, not a read allowance for the whole location. Run agents under an account with no personal git identity or long-lived cloud keys where the host allows it.</p>
+<h2>Implementation notes</h2><p>Client-specific facts from <code>clients/</code>; the control above is the requirement.</p>
+<h3>claude-code: <code>credential-reads-denied</code></h3><p>The sandbox hides SSH, AWS, Google Cloud, Azure, Okta, Vault, Terraform and GnuPG credentials from sandboxed commands, but the Read tool runs outside the sandbox and can still read them; a `denyRead` entry does not stop it. Read deny rules close that gap for the file tools. `~/.gitconfig` is not hidden, and read-only forms of git run without a prompt, so `git config user.email` still returns the user&#x27;s identity inside the sandbox; add `~/.gitconfig` to `sandbox.filesystem.denyRead` in user or managed settings, or run the agent under an account with no git identity, where that matters.</p><ul><li><a href="https://code.claude.com/docs/en/sandboxing">https://code.claude.com/docs/en/sandboxing</a></li><li><a href="https://code.claude.com/docs/en/permissions">https://code.claude.com/docs/en/permissions</a></li></ul>
+<h3>claude-code: <code>credential-hiding-kept</code></h3><p>`sandbox.credentials.preset` set to &quot;none&quot; turns the hiding off, and an `allowRead` entry naming a hidden location re-opens it. Claude Code honors both only from user, managed or `--settings` settings; in a project file they have no effect and are still reported, as they show intent and a managed copy would apply. Credentials for npm, the GitHub CLI, Git over HTTPS, Docker and Kubernetes, environment variables and the macOS Keychain are not hidden.</p><ul><li><a href="https://code.claude.com/docs/en/sandboxing">https://code.claude.com/docs/en/sandboxing</a></li></ul>
+<h2>References</h2><ul><li>OWASP Top 10 for Agentic Applications 2026: <a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/">ASI03</a></li><li>Careful Adoption of Agentic AI Services risk areas: <a href="https://www.ncsc.govt.nz/assets/guidance/Documents/Careful-adoption-of-agentic-AI-services_FINAL.pdf#page=7">privilege</a>, <a href="https://www.ncsc.govt.nz/assets/guidance/Documents/Careful-adoption-of-agentic-AI-services_FINAL.pdf#page=9">design-and-configuration</a></li><li>NIST CSF 2.0: <a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf#page=24">PR.AA-01</a>, <a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf#page=25">PR.AA-05</a></li><li>https://labs.cloudsecurityalliance.org/research/csa-research-note-alibaba-cloud-cli-agent-prompt-injection-2/</li><li>https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html</li></ul>
+</main>
+</body>
+</html>

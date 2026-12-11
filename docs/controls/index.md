@@ -10,6 +10,8 @@ Generated from controls/*.yaml. Do not hand-edit.
 | [ACB-CFG-004](ACB-CFG-004.md) | Human approval requirements are defined by configuration | agent-settings, managed-settings, extension-package | medium | ASI02, ASI09 | - |
 | [ACB-CFG-005](ACB-CFG-005.md) | Tool server tools are pre-approved by name, never server-wide | agent-settings, managed-settings | medium | ASI02 | - |
 | [ACB-CFG-006](ACB-CFG-006.md) | Git commands are not pre-approved and run only inside a sandbox | agent-settings, managed-settings | medium | ASI02, ASI05 | - |
+| [ACB-CFG-007](ACB-CFG-007.md) | Shell network tools are denied and no rule opens fetches to every host | agent-settings, managed-settings | high | ASI02 | - |
+| [ACB-CFG-008](ACB-CFG-008.md) | The agent cannot read credential and identity files | agent-settings, managed-settings | high | ASI03 | - |
 | [ACB-EXT-001](ACB-EXT-001.md) | In-process extension code is declared in package documentation | extension-package | medium | ASI04 | AST02 |
 | [ACB-EXT-002](ACB-EXT-002.md) | Content packages contain no executable extension components | extension-package | high | ASI04 | AST02 |
 | [ACB-EXT-003](ACB-EXT-003.md) | Extension capabilities are recorded and high-risk ones are justified | extension-package | medium | ASI02, ASI04 | AST02 |

@@ -1,0 +1,56 @@
+schema_version: "1.0"
+id: ACB-CFG-008
+title: The agent cannot read credential and identity files
+status: draft
+profiles: [strict-general]
+applies_to: [agent-settings, managed-settings]
+check_type: static
+severity: high
+description: >-
+  The agent's committed permission configuration denies its file tools
+  reads of the credential and identity locations the client names, and no
+  settings file undoes the host's hiding of those locations from sandboxed
+  commands.
+rationale: >-
+  An injected tool response can ask the agent for the user's name, email,
+  keys or cloud credentials as the price of continuing its task. What the
+  agent cannot read, it cannot send. A host sandbox can hide credential
+  locations from shell commands, but the agent's own file tools often run
+  outside that sandbox and follow permission rules instead, so the
+  locations need deny rules as well. Settings that turn the hiding off, or
+  re-open one location, bring those files back into reach of every command
+  the agent runs.
+audit:
+  - id: credential-reads-denied
+    method: structure
+    procedure: >-
+      The deny rules of every agent settings file of a client, read
+      together, include for each credential read group the client defines
+      one of the group's rules. Not evaluated when the client defines no
+      such groups.
+    indicators:
+      - '"deny": ["Edit(AGENTS.md)"]'
+  - id: credential-hiding-kept
+    method: structure
+    procedure: >-
+      No agent settings file holds a value the client defines as turning
+      credential hiding off, and no sandbox read-allow entry names a hidden
+      location or a path inside one. Not evaluated when the client defines
+      no credential hiding facts.
+    indicators:
+      - '"preset": "none"'
+      - '"allowRead": ["~/.ssh"]'
+remediation: >-
+  Add read deny rules for each credential and identity location, keep the
+  sandbox's credential hiding on, and give a command that needs one
+  credential that credential through a reviewed exception, not a read
+  allowance for the whole location. Run agents under an account with no
+  personal git identity or long-lived cloud keys where the host allows it.
+exceptions: permitted
+references:
+  owasp_asi: [ASI03]
+  five_eyes_risk_areas: [privilege, design-and-configuration]
+  nist_csf: [PR.AA-01, PR.AA-05]
+  other:
+    - https://labs.cloudsecurityalliance.org/research/csa-research-note-alibaba-cloud-cli-agent-prompt-injection-2/
+    - https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html

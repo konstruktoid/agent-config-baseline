@@ -120,6 +120,52 @@
         "source": { "$ref": "#/$defs/source" }
       }
     },
+    "network_tool_rules": {
+      "description": "Deny-rule groups that stop the agent's shell tool from running commands that send data over the network.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/rule_group" }
+    },
+    "open_fetch_allow_patterns": {
+      "description": "Allow rule forms that let the agent's own fetch tool reach every host without approval, as regular expressions matched against each allow rule.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["patterns", "source"],
+      "properties": {
+        "patterns": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "source": { "$ref": "#/$defs/source" }
+      }
+    },
+    "credential_read_rules": {
+      "description": "Deny-rule groups that stop the agent's file tools from reading credential and identity files.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/rule_group" }
+    },
+    "credential_hiding": {
+      "description": "How the client's sandbox hides credential locations from commands, and the settings that undo it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hidden_locations", "requirements", "source"],
+      "properties": {
+        "hidden_locations": {
+          "description": "Locations the sandbox hides by default, written as the client writes sandbox paths.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "allow_read_key": { "$ref": "#/$defs/key_path" },
+        "requirements": {
+          "description": "Values the settings must hold so the locations stay hidden.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/requirement" }
+        },
+        "source": { "$ref": "#/$defs/source" }
+      }
+    },
     "tool_server_allow_patterns": {
       "description": "Allow rule forms that approve more than one named tool of a tool server, as regular expressions matched against each allow rule.",
       "type": "object",
