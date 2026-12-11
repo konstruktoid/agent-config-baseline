@@ -86,3 +86,13 @@ def test_without_client_facts_the_audit_is_not_evaluated(tmp_path: Path, audit: 
     clients = replace(BUNDLED, profiles=(("claude-code", profile),))
     findings = _findings(tmp_path, audit, clients, settings={"permissions": {"deny": []}})
     assert [f.outcome for f in findings] == [Outcome.NOT_EVALUATED]
+
+
+def test_deny_rules_do_not_combine_across_projects(tmp_path: Path) -> None:
+    for name in ("project-a", "project-b"):
+        path = tmp_path / name / ".claude" / "settings.json"
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps({"permissions": {"deny": ["Read(~/.ssh/**)"] if name == "project-a" else ["Read"]}}))
+    findings = AUDITS["credential-reads-denied"](context_for(tmp_path, BUNDLED))
+    assert {f.path for f in findings} == {"project-a/.claude/settings.json"}
+    assert len(findings) == len(BUNDLED.profile("claude-code")["credential_read_rules"]) - 1

@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
-from acb.extensions import missing_rule_groups, rule_list, settings_by_client
+from acb.extensions import missing_rule_groups, rule_list, settings_by_client, settings_by_project
 from acb.model import Finding, Outcome
 
 if TYPE_CHECKING:
@@ -24,22 +24,23 @@ def _anchor(ctx: CheckContext, files: list[SettingsFile]) -> str:
 def _check_network_tools_denied(ctx: CheckContext) -> list[Finding]:
     findings: list[Finding] = []
     for client, files in settings_by_client(ctx.inventory.agent_settings).items():
-        # Deny lists combine across settings scopes, so the requirement holds for the files together.
-        missing = missing_rule_groups(files, ctx.clients.profile(client), "network_tool_rules")
-        if missing is None:
+        profile = ctx.clients.profile(client)
+        if not profile.get("network_tool_rules"):
             message = f"client {client} defines no network tool rules"
             findings.append(Finding(CONTROL_ID, _DENIED_AUDIT, Outcome.NOT_EVALUATED, message, _anchor(ctx, files)))
             continue
-        findings.extend(
-            Finding(
-                CONTROL_ID,
-                _DENIED_AUDIT,
-                Outcome.FAIL,
-                f"no deny rule covers {group['target']}; add one of: {', '.join(group['any_of'])}",
-                _anchor(ctx, files),
+        # Deny lists combine within one project and with managed settings, never across projects.
+        for project in settings_by_project(files, profile):
+            findings.extend(
+                Finding(
+                    CONTROL_ID,
+                    _DENIED_AUDIT,
+                    Outcome.FAIL,
+                    f"no deny rule covers {group['target']}; add one of: {', '.join(group['any_of'])}",
+                    _anchor(ctx, project),
+                )
+                for group in missing_rule_groups(project, profile, "network_tool_rules") or []
             )
-            for group in missing
-        )
     return findings
 
 

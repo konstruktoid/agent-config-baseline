@@ -77,3 +77,25 @@ def test_without_client_facts_the_audit_is_not_evaluated(tmp_path: Path, audit: 
     clients = replace(BUNDLED, profiles=(("claude-code", profile),))
     findings = _findings(tmp_path, audit, clients, settings={"permissions": {"allow": ["WebFetch"]}})
     assert [f.outcome for f in findings] == [Outcome.NOT_EVALUATED]
+
+
+def _write(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data))
+
+
+def test_deny_rules_do_not_combine_across_projects(tmp_path: Path) -> None:
+    _write(tmp_path / "project-a" / ".claude" / "settings.json", {"permissions": {"deny": ["Bash(curl *)"]}})
+    _write(tmp_path / "project-b" / ".claude" / "settings.json", {"permissions": {"deny": ["Bash(wget *)"]}})
+    findings = AUDITS["network-tools-denied"](context_for(tmp_path, BUNDLED))
+    assert sorted((f.path, "curl" in f.message) for f in findings) == [
+        ("project-a/.claude/settings.json", False),
+        ("project-b/.claude/settings.json", True),
+    ]
+
+
+def test_managed_deny_rules_apply_to_every_project(tmp_path: Path) -> None:
+    _write(tmp_path / "managed-settings.json", {"permissions": {"deny": ["Bash(wget *)"]}})
+    _write(tmp_path / "project-a" / ".claude" / "settings.json", {"permissions": {"deny": ["Bash(curl *)"]}})
+    _write(tmp_path / "project-b" / ".claude" / "settings.json", {"permissions": {"deny": ["Bash(curl:*)"]}})
+    assert AUDITS["network-tools-denied"](context_for(tmp_path, BUNDLED)) == []
