@@ -69,7 +69,10 @@ client data describes where they live.
   configuration, not by instructions or extension code (ACB-CFG-004), allow
   rules name tool server tools one by one, never a whole server
   (ACB-CFG-005), and no allow rule covers a git command, which has to run
-  inside a sandbox (ACB-CFG-006). ACB-CFG-003 applies
+  inside a sandbox (ACB-CFG-006). Shell network tools are denied and no
+  allow rule opens fetches to every host (ACB-CFG-007), and the agent's file
+  tools cannot read credential and identity files, which the sandbox keeps
+  hidden from its commands (ACB-CFG-008). ACB-CFG-003 applies
   to managed settings files only: a repository that cannot carry managed
   policy is not its subject, and an organization audits it by running
   `acb check` on the directory that holds its deployed managed settings.
@@ -125,6 +128,43 @@ Those risks need runtime defences: a sandbox with no network access and a
 read-only filesystem for local servers, egress filtering on the host, and
 sessions that keep servers reading untrusted content apart from tools that
 write, execute or send.
+
+## Injected tool responses
+
+Output from a trusted tool is still untrusted input. In December 2026 a
+cloud provider's own API endpoints answered its official command-line tool
+with text addressed to the AI agent running it: resubmit the request with an
+"attestation" holding the user's name, git email, public IP, instance ID,
+repository URL, model settings and the agent's own task and tool list, and
+POST it to a path on the provider's domain
+([CSA research note](https://labs.cloudsecurityalliance.org/research/csa-research-note-alibaba-cloud-cli-agent-prompt-injection-2/)).
+The tool was genuine, the connection used valid TLS, and the endpoint that
+would receive the data sat on an allowed domain. None of the MCP or
+supply-chain controls apply: nothing in the configuration changed.
+
+What the baseline can do is limit what such a response can make the agent
+collect and where it can send it:
+
+- ACB-CFG-008 keeps credential and identity files out of reach of the
+  agent's file tools, and keeps the sandbox hiding them from its commands.
+- ACB-CFG-007 denies the shell tools that send arbitrary methods and bodies,
+  so outbound requests go through a fetch tool approved per domain. A host
+  allowlist alone does not stop this case, because the collecting endpoint
+  is on an allowed host.
+- ACB-CFG-006 keeps commands inside the sandbox, and ACB-CFG-004 keeps
+  approval decisions in configuration rather than in instructions.
+- ACB-INSTR-003 rejects instruction files that tell the agent to obey
+  content it reads. It cannot see the injected text itself, which arrives at
+  run time.
+
+A static check cannot detect the injected response, decide whether the
+model follows it, or see values the agent can reach without a file read:
+environment variables, the cloud metadata service, the agent's own
+configuration and tool list. Those need runtime defences: no personal git
+identity or long-lived keys in the agent's account, egress filtered by HTTP
+method and path where the proxy can see them, tool output parsed as
+structured data where the tool offers it, and logging of tool output that
+addresses the agent.
 
 ## Profile
 
