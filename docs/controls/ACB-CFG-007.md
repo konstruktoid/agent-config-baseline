@@ -15,7 +15,7 @@ The agent's committed permission configuration denies the shell commands the cli
 
 ## Rationale
 
-Text returned by a tool, including a vendor's own command-line tool or API, can carry instructions the agent follows, and the agent cannot reliably tell those instructions from data. An injected response that asks the agent to collect host, identity or configuration details has to send them somewhere. A shell network tool sends any method, body and headers to any path, so an allowlist of host names does not stop it: the endpoint that receives the data can sit on the same allowed host that served the injected response. Denying those tools leaves outbound requests to the agent's fetch tool, where each host is approved by name, and an allow rule that covers every host removes that approval.
+Text returned by a tool, including a vendor's own command-line tool or API, can carry instructions the agent follows, and the agent cannot reliably tell those instructions from data. An injected response that asks the agent to collect host, identity or configuration details has to send them somewhere. A shell network tool sends any method, body and headers to any path, so an allowlist of host names does not stop it: the endpoint that receives the data can sit on the same allowed host that served the injected response. Denying the network tools the client names removes the most direct of those paths, though not every one: other programs and interpreters can still send data, which needs the host's sandbox network controls. The agent's fetch tool asks for approval per host, and an allow rule that covers every host removes that approval.
 
 ## Audit procedures
 

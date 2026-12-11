@@ -71,8 +71,9 @@ client data describes where they live.
   (ACB-CFG-005), and no allow rule covers a git command, which has to run
   inside a sandbox (ACB-CFG-006). Shell network tools are denied and no
   allow rule opens fetches to every host (ACB-CFG-007), and the agent's file
-  tools cannot read credential and identity files, which the sandbox keeps
-  hidden from its commands (ACB-CFG-008). ACB-CFG-003 applies
+  tools cannot read credential and identity files, while the sandbox keeps
+  hiding the credential locations it hides from commands (ACB-CFG-008).
+  ACB-CFG-003 applies
   to managed settings files only: a repository that cannot carry managed
   policy is not its subject, and an organization audits it by running
   `acb check` on the directory that holds its deployed managed settings.
@@ -146,11 +147,16 @@ What the baseline can do is limit what such a response can make the agent
 collect and where it can send it:
 
 - ACB-CFG-008 keeps credential and identity files out of reach of the
-  agent's file tools, and keeps the sandbox hiding them from its commands.
-- ACB-CFG-007 denies the shell tools that send arbitrary methods and bodies,
-  so outbound requests go through a fetch tool approved per domain. A host
-  allowlist alone does not stop this case, because the collecting endpoint
-  is on an allowed host.
+  agent's file tools, and keeps the sandbox hiding the credential locations
+  it hides by default from commands. Git identity is not among those, so
+  `git config user.email` still returns it to a sandboxed command; that
+  needs a sandbox read rule or an account with no git identity.
+- ACB-CFG-007 denies the shell network tools the client names and rejects
+  allow rules that approve fetches to every host. Other programs and
+  interpreters can still send data, so this narrows the sending paths
+  rather than closing them; the sandbox network controls cover the rest. A
+  host allowlist alone does not stop this case, because the collecting
+  endpoint is on an allowed host.
 - ACB-CFG-006 keeps commands inside the sandbox, and ACB-CFG-004 keeps
   approval decisions in configuration rather than in instructions.
 - ACB-INSTR-003 rejects instruction files that tell the agent to obey
