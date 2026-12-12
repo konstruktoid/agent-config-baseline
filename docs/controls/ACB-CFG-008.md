@@ -21,7 +21,7 @@ An injected tool response can ask the agent for the user's name, email, keys or 
 
 ### `credential-reads-denied` (structure)
 
-The deny rules of every agent settings file of a client, read together, include for each credential read group the client defines one of the group's rules. Not evaluated when the client defines no such groups.
+For each project, the deny rules of its agent settings files and of every managed settings file, read together, include for each credential read group the client defines one of the group's rules. Not evaluated when the client defines no such groups.
 
 Illustrative failing indicators (non-exhaustive):
 

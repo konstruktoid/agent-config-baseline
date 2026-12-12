@@ -24,9 +24,9 @@ audit:
   - id: credential-reads-denied
     method: structure
     procedure: >-
-      The deny rules of every agent settings file of a client, read
-      together, include for each credential read group the client defines
-      one of the group's rules. Not evaluated when the client defines no
+      For each project, the deny rules of its agent settings files and of
+      every managed settings file, read together, include for each
+      credential read group the client defines one of the group's rules. Not evaluated when the client defines no
       such groups.
     indicators:
       - '"deny": ["Edit(AGENTS.md)"]'

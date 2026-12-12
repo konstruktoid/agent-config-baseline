@@ -27,8 +27,9 @@ audit:
   - id: network-tools-denied
     method: structure
     procedure: >-
-      The deny rules of every agent settings file of a client, read
-      together, include for each network tool group the client defines one
+      For each project, the deny rules of its agent settings files and of
+      every managed settings file, read together, include for each
+      network tool group the client defines one
       of the group's rules. Not evaluated when the client defines no such
       groups.
     indicators:

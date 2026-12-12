@@ -21,7 +21,7 @@ Text returned by a tool, including a vendor's own command-line tool or API, can 
 
 ### `network-tools-denied` (structure)
 
-The deny rules of every agent settings file of a client, read together, include for each network tool group the client defines one of the group's rules. Not evaluated when the client defines no such groups.
+For each project, the deny rules of its agent settings files and of every managed settings file, read together, include for each network tool group the client defines one of the group's rules. Not evaluated when the client defines no such groups.
 
 Illustrative failing indicators (non-exhaustive):
 
