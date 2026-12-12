@@ -105,3 +105,26 @@ def test_a_file_that_disables_the_sandbox_fails(tmp_path: Path) -> None:
 def test_git_exclusions_fail(tmp_path: Path, entry: str) -> None:
     data = {"sandbox": {**_SANDBOX, "excludedCommands": [entry]}}
     assert [f.outcome for f in _findings(tmp_path, "sandbox-required", settings=data)] == [Outcome.FAIL]
+
+
+def _write_project(root: Path, name: str, data: dict) -> None:
+    path = root / name / ".claude" / "settings.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps(data))
+
+
+def test_sandbox_values_do_not_combine_across_projects(tmp_path: Path) -> None:
+    sandbox = {"enabled": True, "failIfUnavailable": True, "allowUnsandboxedCommands": False}
+    _write_project(tmp_path, "project-a", {"sandbox": sandbox})
+    _write_project(tmp_path, "project-b", {})
+    findings = AUDITS["sandbox-required"](context_for(tmp_path, BUNDLED))
+    assert findings
+    assert {f.path for f in findings} == {"project-b/.claude/settings.json"}
+
+
+def test_managed_sandbox_values_apply_to_every_project(tmp_path: Path) -> None:
+    sandbox = {"enabled": True, "failIfUnavailable": True, "allowUnsandboxedCommands": False}
+    (tmp_path / "managed-settings.json").write_text(json.dumps({"sandbox": sandbox}))
+    _write_project(tmp_path, "project-a", {})
+    _write_project(tmp_path, "project-b", {})
+    assert AUDITS["sandbox-required"](context_for(tmp_path, BUNDLED)) == []

@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
-from acb.extensions import combined_requirement_failures, get_key, rule_list, settings_by_client
+from acb.extensions import combined_requirement_failures, get_key, rule_list, settings_by_client, settings_by_project
 from acb.model import Finding, Outcome
 
 if TYPE_CHECKING:
@@ -81,14 +81,17 @@ def _excluded_commands(settings: SettingsFile, facts: dict) -> list[str]:
 def _check_sandbox_required(ctx: CheckContext) -> list[Finding]:
     findings: list[Finding] = []
     for client, files in settings_by_client(ctx.inventory.agent_settings).items():
-        facts = ctx.clients.profile(client).get("version_control_commands")
+        profile = ctx.clients.profile(client)
+        facts = profile.get("version_control_commands")
         if not facts:
             findings.append(_not_evaluated(ctx, _SANDBOX_AUDIT, client, files))
             continue
-        findings.extend(
-            Finding(CONTROL_ID, _SANDBOX_AUDIT, Outcome.FAIL, failure, _anchor(ctx, files))
-            for failure in combined_requirement_failures(files, facts["sandbox_requirements"])
-        )
+        # Settings combine within one project and with managed settings, never across projects.
+        for project in settings_by_project(files, profile):
+            findings.extend(
+                Finding(CONTROL_ID, _SANDBOX_AUDIT, Outcome.FAIL, failure, _anchor(ctx, project))
+                for failure in combined_requirement_failures(project, facts["sandbox_requirements"])
+            )
         for settings in files:
             findings.extend(
                 Finding(

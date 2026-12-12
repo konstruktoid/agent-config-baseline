@@ -385,6 +385,39 @@ def settings_by_client(settings_files: Iterable[SettingsFile]) -> dict[str, list
     return grouped
 
 
+def _project_root(settings: SettingsFile, profile: dict) -> Path | None:
+    """Return the directory a project-scope settings file configures, or None for other scopes."""
+    if settings.scope != "project":
+        return None
+    for spec in profile.get("agent_settings", {}).get("files", []):
+        parts = spec["match"].split("/")
+        if spec["scope"] == "project" and settings.path.parts[-len(parts) :] == tuple(parts):
+            root = settings.path
+            for _ in parts:
+                root = root.parent
+            return root
+    return settings.path.parent
+
+
+def settings_by_project(settings_files: list[SettingsFile], profile: dict) -> list[list[SettingsFile]]:
+    """Group one client's settings files by the project they configure.
+
+    Files of one project combine with each other. Files of any other scope, such as managed settings,
+    apply to every project, so they join each group; with no project files they form one group.
+    """
+    projects: dict[Path, list[SettingsFile]] = {}
+    shared: list[SettingsFile] = []
+    for settings in settings_files:
+        root = _project_root(settings, profile)
+        if root is None:
+            shared.append(settings)
+        else:
+            projects.setdefault(root, []).append(settings)
+    if not projects:
+        return [shared] if shared else []
+    return [files + shared for _, files in sorted(projects.items())]
+
+
 def missing_rule_groups(settings_files: list[SettingsFile], profile: dict, groups_key: str) -> list[dict] | None:
     """Return the rule groups none of whose rules appear in the combined deny lists.
 
