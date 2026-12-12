@@ -21,7 +21,7 @@ An agent that can install or load extensions can give itself new code running in
 
 ### `install-commands-denied` (structure)
 
-Collect the deny rules from every agent settings file in the repository. For every extension install rule group the client defines, at least one of its rules is present.
+For each project, collect the deny rules from its agent settings files and from every managed settings file; rules from another project do not count. For every extension install rule group the client defines, at least one of its rules is present.
 
 ### `managed-sideload-disabled` (structure)
 

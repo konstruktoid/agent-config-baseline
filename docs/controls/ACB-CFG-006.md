@@ -31,7 +31,7 @@ Illustrative failing indicators (non-exhaustive):
 
 ### `sandbox-required` (structure)
 
-The agent settings files of each client, read together, hold every sandbox value the client defines, no file sets a different value or a value the client forbids, and no sandbox exclusion covers git. Not evaluated when the client defines no sandbox values.
+For each project, its agent settings files and every managed settings file, read together, hold every sandbox value the client defines, no file sets a different value or a value the client forbids, and no sandbox exclusion covers git. Not evaluated when the client defines no sandbox values.
 
 Illustrative failing indicators (non-exhaustive):
 
