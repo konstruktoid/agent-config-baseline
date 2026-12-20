@@ -1,0 +1,15 @@
+# Instruction files Grok Build, formerly Cursor, loads besides AGENTS.md.
+#
+# https://docs.grok.com/build/features/project-rules lists AGENT.md, CLAUDE.md,
+# CLAUDE.local.md and .grok/rules/. https://docs.grok.com/build/agents-window/rules
+# lists .cursor/rules/ (.mdc in the desktop app, .md as well in the terminal)
+# and .claude/rules/. .cursorrules is the legacy form:
+# https://docs.grok.com/build/agents-window/help/customization/rules
+client: grok-build
+
+instruction_file_names: [AGENT.md, CLAUDE.md, CLAUDE.local.md, .cursorrules]
+instruction_file_paths:
+  - .grok/rules/**/*.md
+  - .cursor/rules/**/*.mdc
+  - .cursor/rules/**/*.md
+  - .claude/rules/**/*.md

@@ -94,6 +94,12 @@ def matches(relative_posix: str, pattern: str) -> bool:
     return _compile(pattern).fullmatch(relative_posix) is not None
 
 
+def matches_at_any_depth(relative_posix: str, pattern: str) -> bool:
+    """Report whether the path, or a trailing run of its segments, matches the pattern, ignoring case."""
+    parts = relative_posix.lower().split("/")
+    return any(matches("/".join(parts[k:]), pattern.lower()) for k in range(len(parts)))
+
+
 def matches_or_under(relative_posix: str, pattern: str) -> bool:
     """Report whether the path or one of its ancestor directories matches the pattern."""
     regex = _compile(pattern)

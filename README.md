@@ -38,7 +38,10 @@ reads the data; the controls never name a product. The generated page for
 each control lists each client's implementation notes under its audit
 procedures, so an auditor sees the generic requirement and the concrete
 check for their client side by side. `clients/claude-code.yaml` is the
-first such file. Extension packages and agent settings have no open
+fullest such file; `clients/copilot.yaml` and `clients/grok-build.yaml`
+only name instruction files. A file that a client loads as instructions and
+no client file names is not scanned unless the operator lists it under
+`instruction_files`. Extension packages and agent settings have no open
 specification, so the EXT and CFG controls find nothing to evaluate unless
 client data describes where they live.
 
