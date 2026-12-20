@@ -13,6 +13,11 @@
       "type": "array",
       "items": { "type": "string", "minLength": 1, "pattern": "^[^/]+$" }
     },
+    "instruction_file_paths": {
+      "description": "Path patterns for files this client loads as agent instructions from a directory, matched case-insensitively on whole path segments at any depth (e.g. .example/rules/**/*.md).",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "pattern": "^[^/].*/.*[^/]$" }
+    },
     "mcp_declaration_paths": {
       "description": "Paths relative to the scanned root where this client reads MCP server declarations.",
       "type": "array",

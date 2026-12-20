@@ -3,9 +3,10 @@ from pathlib import Path
 
 import pytest
 
-from acb.clients import ClientData
+from acb.clients import ClientData, load_clients
 from acb.config import CheckerConfig, Exclusion
 from acb.discovery import Inventory, discover
+from acb.loader import default_clients_dir
 
 NO_CLIENTS = ClientData()
 NO_CONFIG = CheckerConfig()
@@ -57,6 +58,50 @@ def test_client_declared_instruction_file_name(tmp_path: Path) -> None:
     assert _inv(tmp_path).instruction_files == ()
     inventory = _inv(tmp_path, ClientData(instruction_file_names=("ACME.md",)))
     assert [f.source for f in inventory.instruction_files] == ["ACME.md"]
+
+
+@pytest.mark.parametrize(
+    "rel", [".acme/rules/style.md", ".acme/rules/web/style.md", "packages/app/.acme/rules/style.md", ".ACME/Rules/S.MD"]
+)
+def test_client_declared_instruction_file_path(tmp_path: Path, rel: str) -> None:
+    path = tmp_path / rel
+    path.parent.mkdir(parents=True)
+    path.write_text("instructions")
+    assert _inv(tmp_path).instruction_files == ()
+    inventory = _inv(tmp_path, ClientData(instruction_file_paths=(".acme/rules/**/*.md",)))
+    assert [(f.path, f.source) for f in inventory.instruction_files] == [(path.resolve(), ".acme/rules/**/*.md")]
+
+
+@pytest.mark.parametrize("rel", ["rules/style.md", "x.acme/rules/style.md", ".acme/rules/style.txt"])
+def test_client_declared_instruction_file_path_matches_whole_segments(tmp_path: Path, rel: str) -> None:
+    path = tmp_path / rel
+    path.parent.mkdir(parents=True)
+    path.write_text("instructions")
+    assert _inv(tmp_path, ClientData(instruction_file_paths=(".acme/rules/**/*.md",))).instruction_files == ()
+
+
+@pytest.mark.parametrize(
+    "rel",
+    [
+        "CLAUDE.md",
+        ".claude/CLAUDE.md",
+        "CLAUDE.local.md",
+        ".claude/rules/testing.md",
+        ".github/copilot-instructions.md",
+        ".github/instructions/web/style.instructions.md",
+        "GEMINI.md",
+        ".cursorrules",
+        ".cursor/rules/style.mdc",
+        ".grok/rules/style.md",
+        "AGENT.md",
+    ],
+)
+def test_bundled_client_data_names_instruction_files(tmp_path: Path, rel: str) -> None:
+    path = tmp_path / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("instructions")
+    inventory = _inv(tmp_path, load_clients(default_clients_dir()))
+    assert [f.path for f in inventory.instruction_files] == [path.resolve()]
 
 
 def test_operator_declared_instruction_files(tmp_path: Path) -> None:

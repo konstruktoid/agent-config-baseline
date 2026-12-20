@@ -1,7 +1,13 @@
-# Claude Code facts used by the extension (EXT) and agent configuration (CFG)
-# controls. Every entry cites the page that states it; nothing here is
-# inferred. The controls themselves stay product-neutral.
+# Claude Code facts used by instruction file discovery and by the extension
+# (EXT) and agent configuration (CFG) controls. Every entry cites the page
+# that states it; nothing here is inferred. The controls themselves stay
+# product-neutral.
 client: claude-code
+
+# https://code.claude.com/docs/en/memory
+instruction_file_names: [CLAUDE.md, CLAUDE.local.md]
+instruction_file_paths:
+  - .claude/rules/**/*.md
 
 agent_settings:
   files:
