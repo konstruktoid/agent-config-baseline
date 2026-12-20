@@ -1,0 +1,7 @@
+# Instruction files GitHub Copilot loads besides AGENTS.md, as listed in
+# https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions
+client: copilot
+
+instruction_file_names: [copilot-instructions.md, CLAUDE.md, GEMINI.md]
+instruction_file_paths:
+  - .github/instructions/**/*.instructions.md
