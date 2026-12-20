@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACB-CFG-009: The repository does not approve its own tool servers</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav><a href="../index.html">agent-config-baseline</a><a href="../controls/index.html">Controls</a><a href="../mappings.html">Mappings</a><a href="https://github.com/konstruktoid/agent-config-baseline">Source</a></nav>
+<main>
+<h1>ACB-CFG-009: The repository does not approve its own tool servers</h1>
+<table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Status</td><td><code>draft</code></td></tr><tr><td>Severity</td><td><code>high</code></td></tr><tr><td>Check type</td><td><code>static</code></td></tr><tr><td>Applies to</td><td><code>agent-settings</code></td></tr><tr><td>Profiles</td><td>strict-general</td></tr><tr><td>Exceptions</td><td><code>permitted</code></td></tr></tbody></table>
+<h2>Description</h2><p>The agent settings a repository shares with everyone who clones it do not approve the tool servers that repository declares, neither all of them nor named ones. Each person, or the organization&#x27;s managed policy, decides which declared servers start.</p>
+<h2>Rationale</h2><p>Hosts ask before they start a tool server a repository declares, because starting a local server runs its command with the user&#x27;s privileges. Settings in the same repository that answer that question remove it: one change can add or redefine a server and have it start for every user who already trusts the folder. Trust given to a folder once is not a decision about a server added later. An approval by name has the same weakness, since the command behind an approved name can change.</p>
+<h2>Audit procedures</h2>
+<h3><code>servers-not-self-approved</code> (structure)</h3><p>For every project settings file the client defines as shared through the repository, no key holds a value the client defines as approving every declared server, and the client&#x27;s list of servers approved by name is absent or empty. Personal and managed settings files are not checked. Not evaluated when the client defines no such keys.</p>
+<p>Illustrative failing indicators (non-exhaustive):</p><ul><li><code>&quot;enableAllProjectMcpServers&quot;: true</code></li><li><code>&quot;enabledMcpjsonServers&quot;: [&quot;reports&quot;]</code></li></ul>
+<h2>Remediation</h2><p>Remove the approval from the shared settings file and let each user answer the host&#x27;s prompt. Where an organization wants a server approved for everyone, approve it in managed settings.</p>
+<h2>Implementation notes</h2><p>Client-specific facts from <code>clients/</code>; the control above is the requirement.</p>
+<h3>claude-code: <code>servers-not-self-approved</code></h3><p>`enableAllProjectMcpServers` approves every server in the project&#x27;s `.mcp.json`, and `enabledMcpjsonServers` approves servers by name. In `.claude/settings.json` both are ignored until the user accepts the workspace trust dialog, and count from then on. Claude Code writes a user&#x27;s own answer to `.claude/settings.local.json`, so that file is not checked; acb does not tell whether it is committed. A `disabledMcpjsonServers` entry rejects a server from any file. `claude -p` and Agent SDK sessions load project servers without asking, whatever these keys hold.</p><ul><li><a href="https://code.claude.com/docs/en/settings-reference">https://code.claude.com/docs/en/settings-reference</a></li><li><a href="https://code.claude.com/docs/en/mcp">https://code.claude.com/docs/en/mcp</a></li></ul>
+<h2>References</h2><ul><li>OWASP Top 10 for Agentic Applications 2026: <a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/">ASI04</a></li><li>Careful Adoption of Agentic AI Services risk areas: <a href="https://www.ncsc.govt.nz/assets/guidance/Documents/Careful-adoption-of-agentic-AI-services_FINAL.pdf#page=7">privilege</a>, <a href="https://www.ncsc.govt.nz/assets/guidance/Documents/Careful-adoption-of-agentic-AI-services_FINAL.pdf#page=9">design-and-configuration</a></li><li>NIST CSF 2.0: <a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf#page=25">PR.AA-05</a>, <a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf#page=25">PR.PS-05</a></li><li>https://genai.owasp.org/resource/securing-agentic-applications-v2/</li></ul>
+</main>
+</body>
+</html>
