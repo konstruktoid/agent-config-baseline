@@ -33,6 +33,7 @@ from acb.controls import (
     acb_cfg_006,
     acb_cfg_007,
     acb_cfg_008,
+    acb_cfg_009,
     acb_ext_001,
     acb_ext_002,
     acb_ext_003,
@@ -119,6 +120,7 @@ _MODULES = (
     acb_cfg_006,
     acb_cfg_007,
     acb_cfg_008,
+    acb_cfg_009,
 )
 
 REGISTRY: dict[str, dict[str, AuditFunc]] = {}

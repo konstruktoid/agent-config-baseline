@@ -135,6 +135,17 @@ tool_server_allow_patterns:
     - "^mcp__[^*]+__[^*]*\\*"
   source: https://code.claude.com/docs/en/permissions
 
+tool_server_approvals:
+  # Claude Code records a person's own choice in .claude/settings.local.json.
+  shared_files: [.claude/settings.json]
+  approve_all_requirements:
+    - key: [enableAllProjectMcpServers]
+      check: not-equals
+      value: true
+      source: https://code.claude.com/docs/en/settings-reference
+  approved_names_key: [enabledMcpjsonServers]
+  source: https://code.claude.com/docs/en/settings-reference
+
 extension_install_rules:
   - target: plugin install and management commands run through the shell tool
     any_of: [Bash, "Bash(claude *)", "Bash(claude plugin *)"]
@@ -392,6 +403,21 @@ audit_notes:
       after the workspace trust dialog, which lists them, is accepted.
     sources:
       - https://code.claude.com/docs/en/permissions
+  - control: ACB-CFG-009
+    audit: servers-not-self-approved
+    note: >-
+      `enableAllProjectMcpServers` approves every server in the project's
+      `.mcp.json`, and `enabledMcpjsonServers` approves servers by name. In
+      `.claude/settings.json` both are ignored until the user accepts the
+      workspace trust dialog, and count from then on. Claude Code writes a
+      user's own answer to `.claude/settings.local.json`, so that file is
+      not checked; acb does not tell whether it is committed. A
+      `disabledMcpjsonServers` entry rejects a server from any file.
+      `claude -p` and Agent SDK sessions load project servers without
+      asking, whatever these keys hold.
+    sources:
+      - https://code.claude.com/docs/en/settings-reference
+      - https://code.claude.com/docs/en/mcp
   - control: ACB-CFG-004
     audit: approval-not-delegated
     note: >-

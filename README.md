@@ -76,6 +76,8 @@ client data describes where they live.
   allow rule opens fetches to every host (ACB-CFG-007), and the agent's file
   tools cannot read credential and identity files, while the sandbox keeps
   hiding the credential locations it hides from commands (ACB-CFG-008).
+  Settings shared through a repository do not approve the tool servers that
+  repository declares (ACB-CFG-009).
   ACB-CFG-003 applies
   to managed settings files only: a repository that cannot carry managed
   policy is not its subject, and an organization audits it by running
@@ -108,6 +110,8 @@ that reads it still passes. The baseline narrows what such a server can do:
   code the reviewer did not see.
 - ACB-CFG-005 keeps allow rules from approving tools the server adds after
   review. A tool approved by name stays approved if the server redefines it.
+- ACB-CFG-009 keeps the repository from approving the servers it declares,
+  so a server added later still waits for each user's answer.
 
 A static check of configuration files cannot detect the following, and
 the baseline does not claim to:
