@@ -78,7 +78,7 @@ def test_target_clients_directory_is_ignored(target: Path, capsys: pytest.Captur
     (target / "clients").mkdir()
     (target / "clients" / "openapi.yaml").write_text("- not client data\n")
     assert main(["check", str(target), "--format", "json"]) == 1
-    assert _json(capsys)["run"]["clients"] == ["claude-code"]
+    assert _json(capsys)["run"]["clients"] == ["claude-code", "copilot", "grok-build"]
 
 
 def test_operator_exclusion_applies_and_is_reported(
@@ -142,6 +142,17 @@ def test_invalid_client_data_exits_2(target: Path, tmp_path: Path, capsys: pytes
     (clients / "acme.yaml").write_text("client: acme\ninstruction_file_names: README.md\n")
     assert main(["check", str(target), "--clients", str(clients)]) == 2
     assert "is not of type 'array'" in capsys.readouterr().err
+
+
+@pytest.mark.usefixtures("operator_dir")
+def test_invalid_client_instruction_path_exits_2(
+    target: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    clients = tmp_path / "clients"
+    clients.mkdir()
+    (clients / "acme.yaml").write_text('client: acme\ninstruction_file_paths: ["**/rules/*.md"]\n')
+    assert main(["check", str(target), "--clients", str(clients)]) == 2
+    assert "instruction_file_paths: pattern '**/rules/*.md' starts with a wildcard" in capsys.readouterr().err
 
 
 @pytest.mark.usefixtures("operator_dir")

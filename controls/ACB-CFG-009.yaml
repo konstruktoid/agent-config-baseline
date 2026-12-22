@@ -1,0 +1,44 @@
+schema_version: "1.0"
+id: ACB-CFG-009
+title: The repository does not approve its own tool servers
+status: draft
+profiles: [strict-general]
+applies_to: [agent-settings]
+check_type: static
+severity: high
+description: >-
+  The agent settings a repository shares with everyone who clones it do not
+  approve the tool servers that repository declares, neither all of them nor
+  named ones. Each person, or the organization's managed policy, decides
+  which declared servers start.
+rationale: >-
+  Hosts ask before they start a tool server a repository declares, because
+  starting a local server runs its command with the user's privileges.
+  Settings in the same repository that answer that question remove it: one
+  change can add or redefine a server and have it start for every user who
+  already trusts the folder. Trust given to a folder once is not a decision
+  about a server added later. An approval by name has the same weakness,
+  since the command behind an approved name can change.
+audit:
+  - id: servers-not-self-approved
+    method: structure
+    procedure: >-
+      For every project settings file the client defines as shared through
+      the repository, no key holds a value the client defines as approving
+      every declared server, and the client's list of servers approved by
+      name is absent or empty. Personal and managed settings files are not
+      checked. Not evaluated when the client defines no such keys.
+    indicators:
+      - '"enableAllProjectMcpServers": true'
+      - '"enabledMcpjsonServers": ["reports"]'
+remediation: >-
+  Remove the approval from the shared settings file and let each user answer
+  the host's prompt. Where an organization wants a server approved for
+  everyone, approve it in managed settings.
+exceptions: permitted
+references:
+  owasp_asi: [ASI04]
+  five_eyes_risk_areas: [privilege, design-and-configuration]
+  nist_csf: [PR.AA-05, PR.PS-05]
+  other:
+    - https://genai.owasp.org/resource/securing-agentic-applications-v2/

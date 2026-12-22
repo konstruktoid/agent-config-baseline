@@ -22,7 +22,7 @@ from urllib.parse import unquote
 import yaml
 
 from acb.config import CheckerConfig, matching_exclusion
-from acb.paths import matches
+from acb.paths import matches, matches_at_any_depth
 from acb.scan import safe_read_bytes, safe_read_text
 
 if TYPE_CHECKING:
@@ -505,6 +505,8 @@ def _visit_file(
         found.skills.append(Skill(directory=path.parent, skill_md=path))
 
     source = found.instruction_names.get(lower)
+    if source is None:
+        source = next((p for p in clients.instruction_file_paths if matches_at_any_depth(rel, p)), None)
     for pattern in config.instruction_files:
         if matches(rel, pattern):
             found.matched_patterns.add(pattern)

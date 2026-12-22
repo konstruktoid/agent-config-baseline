@@ -1,7 +1,7 @@
 """Load optional per-client data.
 
 Client data holds facts about one agent client that no open specification defines (extra
-instruction-file names, MCP declaration locations, permission-bypass flags, configuration locations).
+instruction-file names and paths, MCP declaration locations, permission-bypass flags, configuration locations).
 
 Client data belongs to acb, not to the repository being scanned. It is read
 from acb's bundled clients/ directory, or from --clients DIR, which replaces
@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING, Any
 import yaml
 
 from acb.loader import schema_errors
+from acb.paths import PatternError, validate_pattern
 from acb.yamlsafe import safe_load_strict
 
 if TYPE_CHECKING:
@@ -34,6 +35,7 @@ class ClientData:
     source: Path | None = None
     clients: tuple[str, ...] = ()
     instruction_file_names: tuple[str, ...] = ()
+    instruction_file_paths: tuple[str, ...] = ()
     mcp_declaration_paths: tuple[str, ...] = ()
     mcp_key_paths: tuple[str, ...] = ()
     permission_bypass_flags: tuple[str, ...] = ()
@@ -48,11 +50,22 @@ class ClientData:
 
 _LIST_FIELDS = (
     "instruction_file_names",
+    "instruction_file_paths",
     "mcp_declaration_paths",
     "mcp_key_paths",
     "permission_bypass_flags",
     "config_write_paths",
 )
+
+
+def _check_path_patterns(path: Path, data: dict[str, Any]) -> None:
+    """Reject an instruction file pattern that is not a valid glob, which the schema cannot express."""
+    for pattern in data.get("instruction_file_paths", []):
+        try:
+            validate_pattern(pattern)
+        except PatternError as exc:
+            msg = f"{path}: instruction_file_paths: {exc}"
+            raise ClientDataError(msg) from exc
 
 
 def load_clients(clients_dir: Path | None) -> ClientData:
@@ -81,6 +94,7 @@ def load_clients(clients_dir: Path | None) -> ClientData:
         if data["client"] in names:
             msg = f"{path}: client {data['client']!r} is declared more than once"
             raise ClientDataError(msg)
+        _check_path_patterns(path, data)
         names.append(data["client"])
         for field in _LIST_FIELDS:
             merged[field].extend(data.get(field, []))
