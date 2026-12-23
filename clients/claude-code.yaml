@@ -83,6 +83,24 @@ network_tool_rules:
     any_of: [Bash, "Bash(*)", "Bash(wget *)", "Bash(wget:*)"]
     source: https://code.claude.com/docs/en/permissions
 
+publish_command_rules:
+  # A bare Bash ask rule does not prompt for a sandboxed command when
+  # sandbox.autoAllowBashIfSandboxed is on, so it counts only as a deny rule.
+  - target: git push, run through the shell tool
+    any_of: ["Bash(git push *)", "Bash(git push:*)", "Bash(git *)", "Bash(git:*)"]
+    deny_any_of: [Bash, "Bash(*)"]
+    source: https://code.claude.com/docs/en/permissions
+  - target: gh pr create, run through the shell tool
+    any_of:
+      - "Bash(gh pr create *)"
+      - "Bash(gh pr create:*)"
+      - "Bash(gh pr *)"
+      - "Bash(gh pr:*)"
+      - "Bash(gh *)"
+      - "Bash(gh:*)"
+    deny_any_of: [Bash, "Bash(*)"]
+    source: https://code.claude.com/docs/en/auto-mode-config
+
 open_fetch_allow_patterns:
   # A bare WebFetch rule and WebFetch(domain:*) both cover every URL.
   patterns:
@@ -418,6 +436,23 @@ audit_notes:
     sources:
       - https://code.claude.com/docs/en/settings-reference
       - https://code.claude.com/docs/en/mcp
+  - control: ACB-CFG-010
+    audit: publish-commands-gated
+    note: >-
+      Interactive terminal and VS Code sessions start in auto mode, where a
+      classifier decides which commands run. By default it lets Claude push to
+      any branch of the working repository, the default branch included, and
+      open a pull request there, without a prompt. Ask and deny rules are
+      evaluated before the classifier, so `"ask": ["Bash(git push *)",
+      "Bash(gh pr create *)"]` restores the prompt. A rule does not match
+      another spelling, such as `git -C <dir> push`, `gh api` or a tool
+      server that opens pull requests; a PreToolUse hook can inspect the full
+      command. A project settings file cannot turn auto mode on, and the
+      classifier ignores an `autoMode` block in one.
+    sources:
+      - https://code.claude.com/docs/en/permission-modes
+      - https://code.claude.com/docs/en/auto-mode-config
+      - https://code.claude.com/docs/en/permissions
   - control: ACB-CFG-004
     audit: approval-not-delegated
     note: >-
