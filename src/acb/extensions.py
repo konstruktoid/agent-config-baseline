@@ -418,6 +418,19 @@ def settings_by_project(settings_files: list[SettingsFile], profile: dict) -> li
     return [files + shared for _, files in sorted(projects.items())]
 
 
+def rule_files_by_project(settings_files: list[SettingsFile], profile: dict) -> list[list[SettingsFile]]:
+    """Group one client's settings files like settings_by_project, keeping only files whose rules count.
+
+    A managed file can limit permission rules to managed ones. The rules in every other file then
+    protect nothing, so the managed files form the only group. The key has no effect outside managed files.
+    """
+    key = profile.get("agent_settings", {}).get("managed_rules_only_key")
+    managed = [settings for settings in settings_files if settings.scope == "managed"]
+    if key and any(get_key(settings.data, key) is True for settings in managed):
+        return [managed]
+    return settings_by_project(settings_files, profile)
+
+
 def missing_rule_groups(settings_files: list[SettingsFile], profile: dict, groups_key: str) -> list[dict] | None:
     """Return the rule groups none of whose rules appear in the combined deny lists.
 

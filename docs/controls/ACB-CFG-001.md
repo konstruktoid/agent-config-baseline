@@ -21,7 +21,7 @@ Settings, hooks, extensions and instruction files are the agent's controls and p
 
 ### `self-protection-rules` (structure)
 
-For each project, collect the deny rules from its agent settings files and from every managed settings file; rules from another project do not count. For every protected target the client defines (project and user configuration directories, instruction files, tool server declarations, version control metadata), at least one of the client's equivalent deny rules is present. Allow and ask rules, and instructions to the model, do not count.
+For each project, collect the deny rules from its agent settings files and from every managed settings file; rules from another project do not count. Where a managed settings file limits permission rules to managed ones, only the rules in managed settings files count. For every protected target the client defines (project and user configuration directories, instruction files, tool server declarations, version control metadata), at least one of the client's equivalent deny rules is present. Allow and ask rules, and instructions to the model, do not count.
 
 ## Remediation
 
