@@ -72,7 +72,7 @@ def test_a_rule_that_covers_the_command_passes(tmp_path: Path, permissions: dict
     ],
 )
 def test_a_rule_that_does_not_cover_the_command_fails(tmp_path: Path, permissions: dict) -> None:
-    assert len(_findings(tmp_path, permissions)) == 2
+    assert [f.outcome for f in _findings(tmp_path, permissions)] == [Outcome.FAIL, Outcome.FAIL]
 
 
 def test_rules_do_not_combine_across_projects(tmp_path: Path) -> None:
