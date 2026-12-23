@@ -13,6 +13,7 @@ Generated from controls/*.yaml. Do not hand-edit.
 | [ACB-CFG-007](ACB-CFG-007.md) | Shell network tools are denied and no rule opens fetches to every host | agent-settings, managed-settings | high | ASI02 | - |
 | [ACB-CFG-008](ACB-CFG-008.md) | The agent cannot read credential and identity files | agent-settings, managed-settings | high | ASI03 | - |
 | [ACB-CFG-009](ACB-CFG-009.md) | The repository does not approve its own tool servers | agent-settings | high | ASI04 | - |
+| [ACB-CFG-010](ACB-CFG-010.md) | Commands that publish the agent's work wait for a person | agent-settings, managed-settings | medium | ASI02 | - |
 | [ACB-EXT-001](ACB-EXT-001.md) | In-process extension code is declared in package documentation | extension-package | medium | ASI04 | AST02 |
 | [ACB-EXT-002](ACB-EXT-002.md) | Content packages contain no executable extension components | extension-package | high | ASI04 | AST02 |
 | [ACB-EXT-003](ACB-EXT-003.md) | Extension capabilities are recorded and high-risk ones are justified | extension-package | medium | ASI02, ASI04 | AST02 |

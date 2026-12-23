@@ -130,6 +130,11 @@
       "type": "array",
       "items": { "$ref": "#/$defs/rule_group" }
     },
+    "publish_command_rules": {
+      "description": "Ask- or deny-rule groups that put a person's decision before the commands that publish work from the local repository.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/decision_rule_group" }
+    },
     "open_fetch_allow_patterns": {
       "description": "Allow rule forms that let the agent's own fetch tool reach every host without approval, as regular expressions matched against each allow rule.",
       "type": "object",
@@ -385,6 +390,31 @@
         },
         "any_of": {
           "description": "Rules of which at least one must appear in the settings file's deny list.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "source": { "$ref": "#/$defs/source" }
+      }
+    },
+    "decision_rule_group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target", "any_of", "source"],
+      "properties": {
+        "target": {
+          "description": "The command the rule group covers, in words.",
+          "type": "string",
+          "minLength": 1
+        },
+        "any_of": {
+          "description": "Rules that cover the command from either the ask list or the deny list.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "deny_any_of": {
+          "description": "Rules that cover the command from the deny list only, because the client does not always apply them as ask rules.",
           "type": "array",
           "minItems": 1,
           "items": { "type": "string", "minLength": 1 }

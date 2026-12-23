@@ -77,7 +77,8 @@ client data describes where they live.
   tools cannot read credential and identity files, while the sandbox keeps
   hiding the credential locations it hides from commands (ACB-CFG-008).
   Settings shared through a repository do not approve the tool servers that
-  repository declares (ACB-CFG-009).
+  repository declares (ACB-CFG-009), and commands that publish the agent's
+  work, such as a push, wait for a person (ACB-CFG-010).
   ACB-CFG-003 applies
   to managed settings files only: a repository that cannot carry managed
   policy is not its subject, and an organization audits it by running
