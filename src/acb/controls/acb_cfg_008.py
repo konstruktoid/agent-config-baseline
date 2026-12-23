@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from acb.extensions import get_key, missing_rule_groups, requirement_failures, settings_by_client, settings_by_project
+from acb.extensions import get_key, missing_rule_groups, requirement_failures, rule_files_by_project, settings_by_client
 from acb.model import Finding, Outcome
 
 if TYPE_CHECKING:
@@ -29,7 +29,7 @@ def _check_credential_reads_denied(ctx: CheckContext) -> list[Finding]:
             findings.append(Finding(CONTROL_ID, _READS_AUDIT, Outcome.NOT_EVALUATED, message, _anchor(ctx, files)))
             continue
         # Deny lists combine within one project and with managed settings, never across projects.
-        for project in settings_by_project(files, profile):
+        for project in rule_files_by_project(files, profile):
             findings.extend(
                 Finding(
                     CONTROL_ID,

@@ -23,6 +23,8 @@ agent_settings:
   deny_rules_key: [permissions, deny]
   ask_rules_key: [permissions, ask]
   allow_rules_key: [permissions, allow]
+  # https://code.claude.com/docs/en/settings-reference#allowmanagedpermissionrulesonly
+  managed_rules_only_key: [allowManagedPermissionRulesOnly]
   hooks_key: [hooks]
   blocking_hook_events: [PreToolUse]
   hook_path_variables:

@@ -69,6 +69,10 @@
         "deny_rules_key": { "$ref": "#/$defs/key_path" },
         "ask_rules_key": { "$ref": "#/$defs/key_path" },
         "allow_rules_key": { "$ref": "#/$defs/key_path" },
+        "managed_rules_only_key": {
+          "description": "Boolean key that, when true in a managed settings file, stops the permission rules in every other settings file from counting.",
+          "$ref": "#/$defs/key_path"
+        },
         "hooks_key": { "$ref": "#/$defs/key_path" },
         "blocking_hook_events": {
           "type": "array",
